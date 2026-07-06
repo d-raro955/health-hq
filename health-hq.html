@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Health HQ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<title>Health HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0f;--card:rgba(255,255,255,0.04);--card-border:rgba(255,255,255,0.07);
+  --accent:#22d3ee;--protein:#22d3ee;--carbs:#fbbf24;--fat:#f472b6;
+  --cal:#a78bfa;--green:#34d399;--red:#f87171;--orange:#fb923c;--morning:#fb923c;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+  --safe-left:env(safe-area-inset-left, 0px);
+  --safe-right:env(safe-area-inset-right, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);padding-left:var(--safe-left);padding-right:var(--safe-right)}
+#app{max-width:520px;margin:0 auto;padding:0 16px calc(120px + var(--safe-bottom)) 16px}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:24px 0 14px;position:sticky;top:0;background:var(--bg);z-index:10;margin-top:8px}
+.hdr h1{font-family:'Dela Gothic One',sans-serif;font-size:18px;color:var(--accent);letter-spacing:1px;font-weight:400}
+.sbtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 16px;color:rgba(255,255,255,0.5);cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;min-height:40px;min-width:40px}
+.tabs{display:flex;gap:4px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tb{background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 14px;color:rgba(255,255,255,0.4);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.tb.on{background:rgba(34,211,238,0.12);border-color:rgba(34,211,238,0.25);color:var(--accent)}
+.cd{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:20px;margin-bottom:16px}
+.st{font-family:'Dela Gothic One',sans-serif;font-size:13px;color:rgba(255,255,255,0.8);letter-spacing:1px;text-transform:uppercase;margin:0 0 14px}
+.st-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.st-row .st{margin:0}
+.btn{border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;background:var(--accent);color:#000;width:100%}
+.btn-g{background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.1)}
+.btn-sm{padding:6px 12px;font-size:11px;width:auto}
+.inp{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;width:100%}.inp::placeholder{color:rgba(255,255,255,0.25)}
+.cb{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;transition:opacity .2s}.cb.dn{opacity:.45}
+.ck{width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--green);flex-shrink:0}.ck.on{border-color:var(--green);background:rgba(52,211,153,0.15)}
+.msgs{max-height:350px;min-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.bub{max-width:85%;padding:10px 14px;font-size:13px;line-height:1.5}
+.bub.u{align-self:flex-end;background:rgba(34,211,238,0.12);border:1px solid rgba(34,211,238,0.2);border-radius:14px 14px 4px 14px;color:#fff}
+.bub.a{align-self:flex-start;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:14px 14px 14px 4px;color:rgba(255,255,255,0.8)}
+.mt{font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-block}
+.fli{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.exi{background:rgba(255,255,255,0.03);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.sp{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:8px;display:inline-block;margin:3px}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px;overflow-y:auto;padding-top:calc(20px + var(--safe-top))}
+.mc{background:#141420;border:1px solid var(--card-border);border-radius:16px;padding:20px;max-width:400px;width:100%}
+.ar{font-family:'JetBrains Mono',monospace;font-size:14px;color:rgba(255,255,255,0.3);transition:transform .2s;display:inline-block}.ar.op{transform:rotate(90deg)}
+.ni{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.pc{background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.2);border-radius:12px;padding:14px;margin-bottom:10px}
+.toast{position:fixed;bottom:calc(30px + var(--safe-bottom));left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#0a0a0f,#141420);border:2px solid var(--accent);border-radius:14px;padding:16px 24px;z-index:9999;max-width:360px;width:calc(100% - 40px);box-shadow:0 0 40px rgba(34,211,238,0.4),0 0 80px rgba(34,211,238,0.2);animation:slideUp .4s cubic-bezier(0.2,0.9,0.3,1.2)}
+.qcard{background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(34,211,238,0.03));border:1px solid rgba(34,211,238,0.15)}
+.set-circ{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.4);font-weight:700}
+.set-circ.on{border-color:var(--green);background:rgba(52,211,153,0.15);color:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}.th{animation:pulse 1.5s infinite}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes slideUp{from{transform:translate(-50%,100px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes countUp{from{opacity:0.5}to{opacity:1}}
+.count-up{animation:countUp .6s ease}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const QUOTES=[
+{t:"You are stopping at 40% of your true capacity.",a:"David Goggins"},
+{t:"Discipline equals freedom.",a:"Jocko Willink"},
+{t:"The only way to grow is to go through hell.",a:"David Goggins"},
+{t:"Get after it.",a:"Jocko Willink"},
+{t:"Nobody cares what you did yesterday. What have you done today?",a:"David Goggins"},
+{t:"Sometimes you just have to suffer slowly.",a:"Cameron Hanes"},
+{t:"You will never be able to outwork a bad attitude.",a:"Andy Frisella"},
+{t:"The cave you fear to enter holds the treasure you seek.",a:"Joseph Campbell"},
+{t:"We don't rise to the level of our expectations, we fall to the level of our training.",a:"Archilochus"},
+{t:"Don't stop when you're tired. Stop when you're done.",a:"David Goggins"},
+{t:"If you want to be uncommon amongst uncommon people, you have to do what they won't.",a:"David Goggins"},
+{t:"The path to greatness requires sacrifice. Period.",a:"David Goggins"},
+{t:"Suffering is the true test of life.",a:"David Goggins"},
+{t:"Stay hard.",a:"David Goggins"},
+{t:"Discipline is the bridge between goals and accomplishment.",a:"Jim Rohn"},
+{t:"The mind is the most powerful weapon you have. Sharpen it.",a:"David Goggins"},
+{t:"You don't have to like it. You just have to do it.",a:"Jocko Willink"},
+{t:"Keep hammering.",a:"Cameron Hanes"},
+{t:"Pain unlocks a secret doorway in the mind, one that leads to peak performance.",a:"David Goggins"},
+{t:"Most people give up when they're about to achieve success.",a:"David Goggins"},
+{t:"Be the hardest worker in the room.",a:"Will Smith"},
+{t:"When you think you're done, you're only at 40% of what your body's capable of.",a:"David Goggins"},
+{t:"There is no growth in the comfort zone.",a:"Jocko Willink"},
+{t:"The body achieves what the mind believes.",a:"Napoleon Hill"},
+{t:"I don't stop when I'm tired. I stop when I'm done.",a:"David Goggins"},
+{t:"Embrace the suck.",a:"Military proverb"},
+{t:"Take souls.",a:"David Goggins"},
+{t:"Callus your mind.",a:"David Goggins"},
+{t:"Comfort is the enemy of progress.",a:"P.T. Barnum"},
+{t:"What you do every day matters more than what you do once in a while.",a:"Gretchen Rubin"},
+{t:"If it doesn't suck, we don't do it.",a:"Cameron Hanes"},
+{t:"The only easy day was yesterday.",a:"Navy SEAL motto"},
+{t:"Hard work beats talent when talent doesn't work hard.",a:"Tim Notke"},
+{t:"Rule your mind or it will rule you.",a:"Horace"},
+{t:"Excuses are the nails used to build a house of failure.",a:"Don Wilder"},
+{t:"Show me a guy who's afraid to look bad, and I'll show you a guy you can beat every time.",a:"Lou Brock"},
+{t:"Motivation is crap. Motivation comes and goes. Discipline is what matters.",a:"David Goggins"},
+{t:"The price of discipline is always less than the pain of regret.",a:"Nido Qubein"},
+{t:"Mental toughness is a lifestyle.",a:"David Goggins"},
+{t:"Adversity introduces a man to himself.",a:"Albert Einstein"},
+{t:"When everything is hard, everything is easier.",a:"David Goggins"},
+{t:"Greatness comes from doing the things others won't.",a:"Tom Bilyeu"},
+{t:"You are in danger of living a life so comfortable that you will die without ever realizing your full potential.",a:"David Goggins"},
+{t:"Pressure is a privilege.",a:"Billie Jean King"},
+{t:"It's supposed to be hard. The hard is what makes it great.",a:"Tom Hanks"},
+{t:"Everybody wants to quit at some point. What you do in that moment determines who you are.",a:"David Goggins"},
+{t:"The last three or four reps is what makes the muscle grow.",a:"Arnold Schwarzenegger"},
+{t:"Strength does not come from winning. Your struggles develop your strengths.",a:"Arnold Schwarzenegger"},
+{t:"Discipline is choosing between what you want now and what you want most.",a:"Abraham Lincoln"},
+{t:"The pain you feel today will be the strength you feel tomorrow.",a:"Unknown"},
+{t:"Someone busier than you is training right now.",a:"Unknown"},
+{t:"Fall down seven times, stand up eight.",a:"Japanese proverb"},
+{t:"Don't count the days. Make the days count.",a:"Muhammad Ali"},
+{t:"It never gets easier. You just get stronger.",a:"Unknown"},
+{t:"The vision of a champion is bent over, drenched in sweat, at the point of exhaustion, when nobody else is watching.",a:"Mia Hamm"},
+{t:"You do not rise to the occasion. You sink to the level of your preparation.",a:"Unknown"},
+{t:"A year from now you may wish you had started today.",a:"Karen Lamb"},
+];
+
+const S={tab:0,showSettings:false,profile:{weight:172,targetCalories:2000,targetProtein:200,targetCarbs:180,targetFat:70,unit:"lbs",apiKey:""},allMacros:{},todayMacros:[],checkoffs:{},chat:[{role:"assistant",content:"Tell me what you ate and I'll estimate the macros and log it."}],chatLoading:false,pendingMacro:null,mealLib:[],workoutLib:{},todayWorkout:[],todayCardio:[],stretchLib:[],mobilityLib:{},stretchChecks:{},mobilityChecks:{},setChecks:{},goal:{startWeight:172,targetWeight:162,startDate:"",targetDate:"2026-05-28"},weightLog:{},milestonesHit:{},chartDrawn:"",toastMsg:null,activeWoSection:"Chest",addingExercise:false,addForm:{name:"",sets:"3",reps:"10",notes:""},cardioInput:"",cardioLoading:false,pendingCardio:null,coachAdvice:"",coachLoading:false,creatingMeal:false,mealMode:"ai",mealAiInput:"",mealAiLoading:false,mealForm:{name:"",cal:"",protein:"",carbs:"",fat:"",ingredients:""},editingGoal:false,goalForm:{},todayWeightInput:"",manualForm:{meal:"",cal:"",protein:"",carbs:"",fat:""},expStack:null,animateChart:false,quoteIdx:0,suppLib:[],addingSupp:false,suppForm:{name:"",dose:"",meal:"breakfast",pri:"core",why:""},allChecks:{},allWorkouts:{},allCardio:{},bloodwork:[],bwForm:{marker:"",value:"",unit:""},bwInsights:"",bwLoading:false,coachInput:"",recovery:{},recForm:{sleep:"",hrv:"",rhr:"",recovery:""},stepsLog:{},stepsInput:""};
+const TK=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+const UI=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const LS=(k,fb)=>{try{const v=localStorage.getItem("hq5_"+k);return v?JSON.parse(v):fb}catch{return fb}};
+const SS=(k,d)=>{try{localStorage.setItem("hq5_"+k,JSON.stringify(d))}catch(e){console.error(e)}};
+const TABS=["Overview","Goals","Workouts","Macros","Stack","Meals","Health"];
+const MILES=[170,165,160];
+const MUSCLES=["Chest","Back","Shoulders","Legs","Biceps","Triceps","Core"];
+
+const ML=[
+{id:"morning",name:"Morning Hydration",time:"Upon waking",icon:"💧",cl:"#fb923c"},
+{id:"breakfast",name:"Breakfast",time:"12:00 – 1:00 PM",icon:"🍳",cl:"#fbbf24"},
+{id:"lunch",name:"Lunch",time:"~4:00 PM",icon:"🥩",cl:"#fb923c"},
+{id:"dinner",name:"Dinner",time:"~7:00 – 8:00 PM",icon:"🍗",cl:"#22d3ee"},
+{id:"latenight",name:"Late Night",time:"~10:00 PM+",icon:"🌙",cl:"#f472b6"}
+];
+
+const DEF_SUPPS=[
+{id:"morningDrink",name:"Morning Hydration Drink",dose:"One drink",meal:"morning",pri:"core",why:"All-in-one routine: 2oz organic lemon juice, Vital Proteins Collagen, Creatine 5g, L-Glutamine, Electrolytes. Vitamin C from lemon synergizes with collagen for synthesis. Take on empty stomach."},
+{id:"vitD",name:"Vitamin D3 + K2",dose:"2,000–5,000 IU D3 / 100-200mcg K2",meal:"breakfast",pri:"core",why:"Fat-soluble — needs dietary fat. K2 directs calcium into bones (not arteries). Eggs and yogurt provide the fat."},
+{id:"vitE",name:"Vitamin E",dose:"200 IU",meal:"breakfast",pri:"recommended",why:"Fat-soluble — absorbs with egg/yogurt fats. Pairs with Vitamin C (they regenerate each other)."},
+{id:"fishOil",name:"Fish Oil (Omega-3)",dose:"2–3g EPA/DHA",meal:"breakfast",pri:"core",why:"Fat-soluble — absorbs best with fat. Morning avoids fishy reflux at night."},
+{id:"vitC1",name:"Vitamin C",dose:"500mg",meal:"breakfast",pri:"core",why:"Water-soluble, can't be stored — split across meals. Synergizes with Vitamin E."},
+{id:"seaMoss",name:"Sea Moss + Ashwagandha",dose:"Per label",meal:"breakfast",pri:"recommended",why:"Sea moss = trace minerals. Ashwagandha's cortisol-lowering works best taken consistently."},
+{id:"boron",name:"Boron",dose:"3–6mg",meal:"lunch",pri:"recommended",why:"Supports testosterone + Vitamin D metabolism. Take with food. Synergizes with red meat minerals."},
+{id:"vitB",name:"Vitamin B Complex",dose:"Per label",meal:"lunch",pri:"core",why:"Energy cofactors — at lunch fuels your afternoon. Never take at night."},
+{id:"nac",name:"NAC",dose:"600mg",meal:"lunch",pri:"recommended",why:"Glutathione precursor — liver support. Best with moderate meal."},
+{id:"aminos",name:"Amino Acids",dose:"5–10g",meal:"lunch",pri:"optional",why:"Most useful around training. Take pre/intra-workout if training afternoons."},
+{id:"zinc",name:"Zinc",dose:"15–30mg",meal:"dinner",pri:"core",why:"Testosterone, immunity, recovery. Separated from breakfast calcium. Animal protein enhances uptake."},
+{id:"vitC2",name:"Vitamin C",dose:"500mg",meal:"dinner",pri:"core",why:"Second dose — maintains blood levels all day."},
+{id:"mag",name:"Magnesium Glycinate",dose:"200–400mg",meal:"latenight",pri:"core",why:"Glycinate form = relaxation + sleep. Separated from zinc."},
+{id:"probiotics",name:"Probiotics",dose:"Per label",meal:"latenight",pri:"recommended",why:"Gut repair during sleep. Lower stomach acid at night helps bacteria survive."}
+];
+
+const DEF_STRETCHES=[
+{id:"s1",name:"Standing Forward Fold",duration:"30 sec"},
+{id:"s2",name:"Quad Stretch",duration:"30 sec each leg"},
+{id:"s3",name:"Pigeon Pose / Hip Opener",duration:"45 sec each side"},
+{id:"s4",name:"Seated Hamstring Stretch",duration:"30 sec each leg"},
+{id:"s5",name:"Spinal Twist",duration:"30 sec each side"},
+{id:"s6",name:"Child's Pose",duration:"45 sec"},
+{id:"s7",name:"Doorway Chest Stretch",duration:"30 sec"},
+{id:"s8",name:"Cross-body Shoulder Stretch",duration:"30 sec each arm"},
+{id:"s9",name:"Cat-Cow",duration:"10 reps"},
+{id:"s10",name:"Couch Stretch",duration:"45 sec each side"}
+];
+
+const DEF_MOBILITY={
+shoulder:{name:"Shoulder Mobility",icon:"🤸",exercises:[
+{id:"sh1",name:"Band Dislocates",duration:"2×15 reps"},
+{id:"sh2",name:"Wall Slides",duration:"2×12 reps"},
+{id:"sh3",name:"Thoracic Openers",duration:"10 each side"},
+{id:"sh4",name:"Shoulder CARs",duration:"5 each direction"}
+]},
+hip:{name:"Hip Mobility",icon:"🦵",exercises:[
+{id:"h1",name:"90/90 Hip Switches",duration:"10 each side"},
+{id:"h2",name:"Deep Squat Hold",duration:"60 sec"},
+{id:"h3",name:"Hip CARs",duration:"5 each direction"},
+{id:"h4",name:"World's Greatest Stretch",duration:"5 each side"}
+]},
+ankle:{name:"Ankle Mobility",icon:"👟",exercises:[
+{id:"a1",name:"Wall Ankle Dorsiflexion",duration:"10 each side"},
+{id:"a2",name:"Banded Ankle Distractions",duration:"60 sec each"},
+{id:"a3",name:"Calf Raises (slow)",duration:"2×15 reps"}
+]},
+tspine:{name:"T-Spine Mobility",icon:"🧘",exercises:[
+{id:"t1",name:"Foam Roller Extensions",duration:"10 reps"},
+{id:"t2",name:"Open Books",duration:"8 each side"},
+{id:"t3",name:"Quadruped T-Spine Rotations",duration:"8 each side"},
+{id:"t4",name:"Cat-Cow",duration:"10 reps"}
+]}
+};
+
+function daysBetween(d1,d2){return Math.round((new Date(d2)-new Date(d1))/(1000*60*60*24))}
+function getDailyQuote(){const day=Math.floor(new Date().getTime()/(1000*60*60*24));return QUOTES[day%QUOTES.length]}
+function sm(entries){return entries.reduce((a,e)=>({cal:a.cal+(e.cal||0),p:a.p+(e.protein||0),c:a.c+(e.carbs||0),f:a.f+(e.fat||0)}),{cal:0,p:0,c:0,f:0})}
+function sfm(mid){return S.suppLib.filter(s=>s.meal===mid)}
+function ring(pct,sz,st,col){const r=(sz-st)/2,ci=2*Math.PI*r,of=ci-Math.min(pct,100)/100*ci;return`<svg width="${sz}" height="${sz}" style="transform:rotate(-90deg)"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${st}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${st}" stroke-dasharray="${ci}" stroke-dashoffset="${of}" stroke-linecap="round" style="transition:stroke-dashoffset .8s ease"/></svg>`}
+function mr(lb,cur,tgt,col,u="g"){const p=tgt>0?(cur/tgt)*100:0;return`<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="position:relative;width:80px;height:80px">${ring(p,80,5,col)}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column"><span style="font-size:15px;font-weight:700;color:#fff;font-family:'JetBrains Mono',monospace">${cur}</span><span style="font-size:9px;color:rgba(255,255,255,0.5);font-family:'JetBrains Mono',monospace">${u}</span></div></div><span style="font-size:11px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase">${lb}</span><span style="font-size:10px;color:rgba(255,255,255,0.35);font-family:'JetBrains Mono',monospace">${tgt}${u}</span></div>`}
+function pc(p){return p==="core"?"var(--accent)":p==="recommended"?"var(--carbs)":"rgba(255,255,255,0.35)"}
+function keyOffset(off){const[y,m,d]=TK().split("-").map(Number);const dt=new Date(y,m-1,d-off,12);return`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`}
+function perfectDay(k){
+const meals=S.allMacros[k]||[];const tot=sm(meals);
+const underCal=meals.length>0&&tot.cal<=S.profile.targetCalories;
+const protein=tot.p>=S.profile.targetProtein;
+const logged=meals.length>=3;
+const core=S.suppLib.filter(s=>s.pri==="core");const checks=S.allChecks[k]||{};
+const supps=core.length>0&&core.every(s=>checks[s.id]);
+const trained=((S.allWorkouts[k]||[]).length>0)||((S.allCardio[k]||[]).length>0);
+const n=[underCal,protein,logged,supps,trained].filter(Boolean).length;
+return{underCal,protein,logged,supps,trained,n,perfect:n===5}
+}
+
+function init(){
+const t=TK();
+S.profile=LS("profile",S.profile);
+S.allMacros=LS("macros",{});
+S.todayMacros=S.allMacros[t]||[];
+S.allChecks=LS("allChecks",{});
+const oldC=LS("checks",null);
+if(oldC&&oldC._date&&!S.allChecks[oldC._date]){const{_date,...oc}=oldC;S.allChecks[_date]=oc;SS("allChecks",S.allChecks)}
+S.checkoffs=S.allChecks[t]||{};
+S.suppLib=LS("suppLib",DEF_SUPPS);
+S.mealLib=LS("mealLib",[]);
+S.workoutLib=LS("workoutLib",{});
+S.allWorkouts=LS("workoutLog",{});
+S.todayWorkout=S.allWorkouts[t]||[];
+S.allCardio=LS("cardioLog",{});
+S.todayCardio=S.allCardio[t]||[];
+S.stretchLib=LS("stretchLib",DEF_STRETCHES);
+S.mobilityLib=LS("mobilityLib",DEF_MOBILITY);
+S.stretchChecks=LS("stretchChecks",{});
+S.mobilityChecks=LS("mobilityChecks",{});
+S.setChecks=LS("setChecks",{});
+const defGoal={name:"Italy Cut Goal",startWeight:172,targetWeight:162,startDate:t,targetDate:"2026-05-28"};
+S.goal=LS("goal",defGoal);
+if(!S.goal.startDate)S.goal.startDate=t;
+if(!S.goal.name)S.goal.name="Italy Cut Goal";
+S.bloodwork=LS("bloodwork",[]);
+S.recovery=LS("recovery",{});
+S.stepsLog=LS("stepsLog",{});
+S.quoteIdx=Math.floor(Date.now()/86400000)%QUOTES.length;
+S.weightLog=LS("weightLog",{});
+S.milestonesHit=LS("milestonesHit",{});
+S.chartDrawn=LS("chartDrawn","");
+if(S.chartDrawn!==t){S.animateChart=true;S.chartDrawn=t;SS("chartDrawn",t)}
+R();
+}
+
+function setTab(i){S.tab=i;R()}
+function toggleSettings(){S.showSettings=!S.showSettings;R()}
+function saveProfile(d){S.profile={...S.profile,...d};SS("profile",S.profile);S.showSettings=false;R()}
+function toggleCheck(id){S.checkoffs[id]=!S.checkoffs[id];S.allChecks[TK()]=S.checkoffs;SS("allChecks",S.allChecks);R()}
+function logMeal(d){const e={...d,id:UI(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};const k=TK();if(!S.allMacros[k])S.allMacros[k]=[];S.allMacros[k].push(e);S.todayMacros=S.allMacros[k];SS("macros",S.allMacros);R()}
+function removeEntry(id){const k=TK();S.allMacros[k]=(S.allMacros[k]||[]).filter(e=>e.id!==id);S.todayMacros=S.allMacros[k]||[];SS("macros",S.allMacros);R()}
+function manualLog(){if(!S.manualForm.meal)return;logMeal({meal:S.manualForm.meal,cal:parseInt(S.manualForm.cal)||0,protein:parseInt(S.manualForm.protein)||0,carbs:parseInt(S.manualForm.carbs)||0,fat:parseInt(S.manualForm.fat)||0});S.manualForm={meal:"",cal:"",protein:"",carbs:"",fat:""};R()}
+function updateManual(field,val){S.manualForm[field]=val}
+function setActiveWo(s){S.activeWoSection=s;S.addingExercise=false;R()}
+function toggleAdding(){S.addingExercise=!S.addingExercise;R()}
+function updateAddForm(field,val){S.addForm[field]=val}
+function addExerciseToGroup(){if(!S.addForm.name)return;const g=S.activeWoSection;S.workoutLib[g]=[...(S.workoutLib[g]||[]),{id:UI(),...S.addForm}];SS("workoutLib",S.workoutLib);S.addForm={name:"",sets:"3",reps:"10",notes:""};S.addingExercise=false;R()}
+function deleteExercise(g,id){S.workoutLib[g]=(S.workoutLib[g]||[]).filter(e=>e.id!==id);SS("workoutLib",S.workoutLib);R()}
+function toggleSet(exId,setIdx){const k=`${TK()}-${exId}-${setIdx}`;S.setChecks[k]=!S.setChecks[k];SS("setChecks",S.setChecks);const ex=(S.workoutLib[S.activeWoSection]||[]).find(e=>e.id===exId);if(ex){const totalSets=parseInt(ex.sets)||0;const completed=Array.from({length:totalSets}).filter((_,i)=>S.setChecks[`${TK()}-${exId}-${i}`]).length;const existing=S.todayWorkout.find(w=>w.exId===exId);let newW=existing?S.todayWorkout.map(w=>w.exId===exId?{...w,completedSets:completed}:w):[...S.todayWorkout,{exId,group:S.activeWoSection,name:ex.name,completedSets:completed,totalSets}];newW=newW.filter(w=>w.completedSets>0);S.todayWorkout=newW;S.allWorkouts[TK()]=newW;SS("workoutLog",S.allWorkouts)}R()}
+function toggleStretchCheck(id){const k=`${TK()}-${id}`;S.stretchChecks[k]=!S.stretchChecks[k];SS("stretchChecks",S.stretchChecks);R()}
+function toggleMobilityCheck(id){const k=`${TK()}-${id}`;S.mobilityChecks[k]=!S.mobilityChecks[k];SS("mobilityChecks",S.mobilityChecks);R()}
+function addStretchPrompt(){const name=prompt("Stretch name?");if(!name)return;const duration=prompt("Duration?")||"30 sec";S.stretchLib=[...S.stretchLib,{id:UI(),name,duration}];SS("stretchLib",S.stretchLib);R()}
+function deleteStretch(id){S.stretchLib=S.stretchLib.filter(s=>s.id!==id);SS("stretchLib",S.stretchLib);R()}
+function addMobilityPrompt(area){const name=prompt("Exercise name?");if(!name)return;const duration=prompt("Reps/duration?")||"10 reps";S.mobilityLib[area]={...S.mobilityLib[area],exercises:[...S.mobilityLib[area].exercises,{id:UI(),name,duration}]};SS("mobilityLib",S.mobilityLib);R()}
+function deleteMobility(area,id){S.mobilityLib[area]={...S.mobilityLib[area],exercises:S.mobilityLib[area].exercises.filter(e=>e.id!==id)};SS("mobilityLib",S.mobilityLib);R()}
+function updateCardio(v){S.cardioInput=v}
+async function estimateCardio(){if(!S.cardioInput.trim()||S.cardioLoading)return;if(!S.profile.apiKey){alert("Add your API key in Settings first.");return}S.cardioLoading=true;R();const sp=`Estimate calories for this cardio. User weighs ${S.profile.weight} ${S.profile.unit}. Respond ONLY with JSON: {"activity":"description","cal":NUM,"duration":"X min"}`;const text=await callClaude(sp,[{role:"user",content:S.cardioInput}]);try{const m=text.match(/\{[^}]+\}/);if(m)S.pendingCardio=JSON.parse(m[0])}catch{alert("Couldn't parse. Try again.")}S.cardioLoading=false;R()}
+function confirmCardio(){if(!S.pendingCardio)return;const e={...S.pendingCardio,id:UI(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};S.todayCardio=[...S.todayCardio,e];S.allCardio[TK()]=S.todayCardio;SS("cardioLog",S.allCardio);S.pendingCardio=null;S.cardioInput="";R()}
+function cancelCardio(){S.pendingCardio=null;R()}
+function removeCardio(id){S.todayCardio=S.todayCardio.filter(c=>c.id!==id);S.allCardio[TK()]=S.todayCardio;SS("cardioLog",S.allCardio);R()}
+
+function updateChat(v){S.chatInput=v}
+async function callClaude(systemPrompt,messages){
+const ak=S.profile.apiKey;if(!ak)return"";
+try{
+const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":ak,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:systemPrompt,messages})});
+const data=await res.json();
+return data.content?.map(b=>b.type==="text"?b.text:"").join("")||"";
+}catch(err){console.error(err);return""}
+}
+
+async function sendChat(){
+const inp=document.getElementById("ci");
+if(!inp||!inp.value.trim()||S.chatLoading)return;
+const msg=inp.value.trim();inp.value="";
+S.chat.push({role:"user",content:msg});S.chatLoading=true;R();
+if(!S.profile.apiKey){S.chat.push({role:"assistant",content:"Add your Anthropic API key in Settings first."});S.chatLoading=false;R();return}
+const sp=`You are Dom's nutrition AI. He's cutting at ${S.profile.targetCalories} cal, ${S.profile.targetProtein}g protein, ${S.profile.targetCarbs}g carbs, ${S.profile.targetFat}g fat per day.
+
+CRITICAL: When user describes food, give 1 brief sentence THEN on a new line:
+MACRO_LOG:{"meal":"name","cal":NUM,"protein":NUM,"carbs":NUM,"fat":NUM}
+
+Use USDA portions, round to whole numbers. If NOT food, respond normally (2-3 sentences max).`;
+const text=await callClaude(sp,S.chat.slice(-10).map(m=>({role:m.role,content:m.content})));
+const mm=text.match(/MACRO_LOG:(\{[^}]+\})/);
+if(mm){try{S.pendingMacro=JSON.parse(mm[1]);S.chat.push({role:"assistant",content:text.replace(/MACRO_LOG:\{[^}]+\}/,"").trim()||"Here's the breakdown:"})}catch{S.chat.push({role:"assistant",content:text||"Couldn't process."})}}
+else S.chat.push({role:"assistant",content:text||"Couldn't connect."});
+S.chatLoading=false;R();
+setTimeout(()=>{const el=document.getElementById("cs");if(el)el.scrollTop=el.scrollHeight},50)
+}
+
+function confirmMacro(){if(S.pendingMacro){logMeal(S.pendingMacro);S.chat.push({role:"assistant",content:`✅ Logged: ${S.pendingMacro.meal}`});S.pendingMacro=null;R()}}
+function rejectMacro(){S.chat.push({role:"assistant",content:"No worries — give me more details and I'll re-estimate."});S.pendingMacro=null;R()}
+
+function updateCoachInput(v){S.coachInput=v}
+async function askCoach(){
+if(!S.profile.apiKey){S.coachAdvice="Add your API key in Settings to get AI suggestions.";R();return}
+S.coachLoading=true;R();
+const totals=sm(S.todayMacros);
+const sortedEntries=Object.entries(S.weightLog).sort(([a],[b])=>a.localeCompare(b));
+const currentWeight=sortedEntries.length>0?sortedEntries[sortedEntries.length-1][1]:S.goal.startWeight;
+const lbsLost=S.goal.startWeight-currentWeight;
+const totalToLose=S.goal.startWeight-S.goal.targetWeight;
+const daysElapsed=Math.max(0,daysBetween(S.goal.startDate,TK()));
+const totalDays=Math.max(1,daysBetween(S.goal.startDate,S.goal.targetDate));
+const expectedLoss=(totalToLose*daysElapsed)/totalDays;
+const paceDiff=lbsLost-expectedLoss;
+const paceStatus=paceDiff>0.3?`${paceDiff.toFixed(1)} lbs ahead of schedule`:paceDiff<-0.3?`${Math.abs(paceDiff).toFixed(1)} lbs behind schedule`:"right on pace";
+const core=S.suppLib.filter(s=>s.pri==="core");
+const week=[...Array(7)].map((_,i)=>keyOffset(6-i)).map(k=>{
+const dayMeals=S.allMacros[k]||[];
+const m=sm(dayMeals);
+const mealNames=dayMeals.map(e=>`${e.meal} (${e.cal}cal)`).join(", ")||"nothing logged";
+const w=S.weightLog[k]!==undefined?S.weightLog[k]+" lbs":"no weigh-in";
+const wo=[...new Set((S.allWorkouts[k]||[]).map(x=>x.group))].join("/")||"no lifting";
+const cd=(S.allCardio[k]||[]).reduce((a,c)=>a+(c.cal||0),0);
+const checks=S.allChecks[k]||{};
+const suppPct=core.length?Math.round(core.filter(s=>checks[s.id]).length/core.length*100):0;
+const rec=S.recovery[k];
+const stp=S.stepsLog[k];
+return`${k}: ${w} | ${m.cal}cal/${m.p}p — ${mealNames} | ${wo}${cd?" + "+cd+"cal cardio":""}${stp!==undefined?` | ${stp} steps`:""} | core supps ${suppPct}%${rec?` | sleep ${rec.sleep||"?"}h, HRV ${rec.hrv||"?"}, recovery ${rec.recovery||"?"}%`:""}`
+}).join("\n");
+const libSummary=S.mealLib.length>0?`\nSAVED MEALS: ${S.mealLib.map(m=>`${m.name} (${m.cal}cal/${m.protein}p)`).join("; ")}`:"";
+const sys=`You are Dom's brutally honest nutrition and training coach. Time now: ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}.
+
+BE FULLY TRANSPARENT: if a specific meal, drink, skipped workout, or missed supplement hurt his goal, call it out by name ("that burger Thursday cost you 400 cal you didn't have"). No sugarcoating — but stay constructive and give the fix.
+
+GOAL: "${S.goal.name}" — cut from ${S.goal.startWeight} to ${S.goal.targetWeight} lbs by ${S.goal.targetDate}. Current: ${currentWeight} lbs. He is ${paceStatus}.
+DAILY TARGETS: ${S.profile.targetCalories} cal, ${S.profile.targetProtein}g protein, ${S.profile.targetCarbs}g carbs, ${S.profile.targetFat}g fat.
+SUPPLEMENT STACK: ${S.suppLib.map(s=>`${s.name} @ ${s.meal}`).join("; ")}${libSummary}
+
+LAST 7 DAYS:
+${week}
+
+TODAY SO FAR: ${totals.cal} cal, ${totals.p}g protein. Meals: ${S.todayMacros.map(e=>`${e.meal} (${e.cal}cal/${e.protein}p)`).join("; ")||"nothing yet"}.
+
+If he asks for a day plan (e.g., a Saturday with drinks), lay out a FULL schedule: exact meals with macros (use his saved meals when possible), supplement timing, workout + cardio, and a strict drink budget that keeps him on weekly pace. Otherwise, review the week honestly and give specific actionable coaching. Max ~200 words. Plain text only, no markdown.`;
+const q=S.coachInput.trim()||"Review my week honestly and tell me exactly what to do right now.";
+const response=await callClaude(sys,[{role:"user",content:q}]);
+S.coachAdvice=response||"Couldn't fetch.";S.coachLoading=false;S.coachInput="";R()
+}
+
+function toggleStackMeal(id){S.expStack=S.expStack===id?null:id;R()}
+
+function nextQuote(){S.quoteIdx=(S.quoteIdx+1)%QUOTES.length;R()}
+function prevQuote(){S.quoteIdx=(S.quoteIdx-1+QUOTES.length)%QUOTES.length;R()}
+function toggleAddSupp(){S.addingSupp=!S.addingSupp;R()}
+function updateSuppForm(f,v){S.suppForm[f]=v}
+function addSupp(){if(!S.suppForm.name)return;S.suppLib=[...S.suppLib,{...S.suppForm,id:UI()}];SS("suppLib",S.suppLib);S.suppForm={name:"",dose:"",meal:"breakfast",pri:"core",why:""};S.addingSupp=false;R()}
+function deleteSupp(id){S.suppLib=S.suppLib.filter(s=>s.id!==id);SS("suppLib",S.suppLib);R()}
+function updateBw(f,v){S.bwForm[f]=v}
+function addBw(){if(!S.bwForm.marker||!S.bwForm.value)return;S.bloodwork=[...S.bloodwork,{...S.bwForm,date:TK(),id:UI()}];SS("bloodwork",S.bloodwork);S.bwForm={marker:"",value:"",unit:""};R()}
+function deleteBw(id){S.bloodwork=S.bloodwork.filter(b=>b.id!==id);SS("bloodwork",S.bloodwork);R()}
+async function analyzeBloodwork(){
+if(!S.profile.apiKey){S.bwInsights="Add your API key in Settings first.";R();return}
+if(S.bloodwork.length===0){S.bwInsights="Log some bloodwork markers first.";R();return}
+S.bwLoading=true;R();
+const list=S.bloodwork.map(b=>`${b.date}: ${b.marker} = ${b.value} ${b.unit||""}`).join("\n");
+const sys=`You are a health optimization advisor for Dom (goal: cut to ${S.goal.targetWeight} lbs, lifts weights, takes supplements: ${S.suppLib.map(s=>s.name).join(", ")}). Review his bloodwork: flag anything notable vs typical reference ranges, note trends across dates, and suggest specific diet/training/supplement adjustments. Be direct. End with one line reminding him to review results with his doctor — this is general information, not medical advice. Max ~250 words, plain text, no markdown.`;
+const response=await callClaude(sys,[{role:"user",content:"My bloodwork:\n"+list}]);
+S.bwInsights=response||"Couldn't fetch.";S.bwLoading=false;R()
+}
+function updateSteps(v){S.stepsInput=v}
+function logSteps(){const n=parseInt(S.stepsInput);if(isNaN(n)||n<0)return;S.stepsLog[TK()]=n;SS("stepsLog",S.stepsLog);S.stepsInput="";R()}
+function updateRec(f,v){S.recForm[f]=v}
+function logRecovery(){const k=TK();S.recovery[k]={sleep:S.recForm.sleep,hrv:S.recForm.hrv,rhr:S.recForm.rhr,recovery:S.recForm.recovery};SS("recovery",S.recovery);S.recForm={sleep:"",hrv:"",rhr:"",recovery:""};R()}
+
+function toggleCreateMeal(){S.creatingMeal=!S.creatingMeal;R()}
+function setMealMode(m){S.mealMode=m;R()}
+function updateMealAi(v){S.mealAiInput=v}
+function updateMealForm(field,val){S.mealForm[field]=val}
+async function aiEstimateMeal(){if(!S.mealAiInput.trim()||S.mealAiLoading)return;if(!S.profile.apiKey){alert("Add API key first");return}S.mealAiLoading=true;R();const sp=`Estimate macros for this meal. Respond with ONLY JSON: {"name":"short name","cal":NUM,"protein":NUM,"carbs":NUM,"fat":NUM}`;const text=await callClaude(sp,[{role:"user",content:S.mealAiInput}]);try{const m=text.match(/\{[^}]+\}/);if(m){const data=JSON.parse(m[0]);S.mealLib=[...S.mealLib,{...data,ingredients:S.mealAiInput,id:UI()}];SS("mealLib",S.mealLib);S.mealAiInput="";S.creatingMeal=false}}catch{alert("Couldn't parse. Try again.")}S.mealAiLoading=false;R()}
+function saveManualMeal(){if(!S.mealForm.name)return;const d={...S.mealForm,cal:parseInt(S.mealForm.cal)||0,protein:parseInt(S.mealForm.protein)||0,carbs:parseInt(S.mealForm.carbs)||0,fat:parseInt(S.mealForm.fat)||0,id:UI()};S.mealLib=[...S.mealLib,d];SS("mealLib",S.mealLib);S.mealForm={name:"",cal:"",protein:"",carbs:"",fat:"",ingredients:""};S.creatingMeal=false;R()}
+function deleteMealFromLib(id){S.mealLib=S.mealLib.filter(m=>m.id!==id);SS("mealLib",S.mealLib);R()}
+function logFromLib(id){const meal=S.mealLib.find(m=>m.id===id);if(meal)logMeal({meal:meal.name,cal:meal.cal,protein:meal.protein,carbs:meal.carbs,fat:meal.fat})}
+
+function startEditGoal(){S.editingGoal=true;S.goalForm={...S.goal};R()}
+function updateGoalForm(field,val){S.goalForm[field]=val}
+function saveGoal(){
+S.goal=S.goalForm;SS("goal",S.goal);
+const tw=S.goalForm.targetWeight;
+S.profile={...S.profile,targetCalories:2000,targetProtein:Math.round(tw*1.15),targetFat:Math.round(tw*0.4),targetCarbs:Math.round((2000-(tw*1.15*4)-(tw*0.4*9))/4)};
+SS("profile",S.profile);S.editingGoal=false;R()
+}
+function cancelEditGoal(){S.editingGoal=false;R()}
+function updateTodayWeight(v){S.todayWeightInput=v}
+function logWeight(){
+const w=parseFloat(S.todayWeightInput);if(isNaN(w)||w<=0)return;
+const today=TK();
+S.weightLog[today]=w;SS("weightLog",S.weightLog);
+S.todayWeightInput="";
+MILES.forEach(m=>{if(w<=m&&!S.milestonesHit[m]){S.milestonesHit[m]=true;SS("milestonesHit",S.milestonesHit);S.toastMsg=`${m} LBS CRACKED. KEEP GOING.`;setTimeout(()=>{S.toastMsg=null;R()},4500)}});
+R()
+}
+
+function calcStreak(){
+const sorted=Object.entries(S.weightLog).sort(([a],[b])=>a.localeCompare(b));
+if(sorted.length===0)return 0;
+let streak=0;
+for(let i=0;i<365;i++){const k=keyOffset(i);if(S.weightLog[k]!==undefined)streak++;else break}
+return streak
+}
+
+function weightChartHTML(){
+const W=480,H=240,PAD_L=40,PAD_R=20,PAD_T=20,PAD_B=30;
+const innerW=W-PAD_L-PAD_R,innerH=H-PAD_T-PAD_B;
+const entries=Object.entries(S.weightLog).sort(([a],[b])=>a.localeCompare(b));
+if(entries.length===0)return'<div style="font-family:DM Sans,sans-serif;font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:30px">Log your first weight to see your trend</div>';
+const totalDays=Math.max(1,daysBetween(S.goal.startDate,S.goal.targetDate));
+const minW=Math.min(S.goal.targetWeight-1,...entries.map(([_,w])=>w),S.goal.startWeight);
+const maxW=Math.max(S.goal.startWeight+1,...entries.map(([_,w])=>w));
+const yRange=maxW-minW||1;
+const xFor=(date)=>{const days=daysBetween(S.goal.startDate,date);return PAD_L+(days/totalDays)*innerW};
+const yFor=(weight)=>PAD_T+(1-(weight-minW)/yRange)*innerH;
+const targetStartX=xFor(S.goal.startDate),targetEndX=xFor(S.goal.targetDate);
+const targetStartY=yFor(S.goal.startWeight),targetEndY=yFor(S.goal.targetWeight);
+const points=entries.map(([d,w])=>({x:xFor(d),y:yFor(w),date:d,weight:w}));
+const linePath=points.length?"M "+points.map(p=>`${p.x},${p.y}`).join(" L "):"";
+const avgPoints=entries.map(([d],i)=>{const window=entries.slice(Math.max(0,i-6),i+1);const avg=window.reduce((s,[_,w])=>s+w,0)/window.length;return{x:xFor(d),y:yFor(avg)}});
+const avgPath=avgPoints.length>1?"M "+avgPoints.map(p=>`${p.x},${p.y}`).join(" L "):"";
+const yLabels=[];for(let w=Math.ceil(minW);w<=Math.floor(maxW);w++){if(w%2===0)yLabels.push(w)}
+const animStyle=S.animateChart?'style="stroke-dasharray:1500;stroke-dashoffset:1500;animation:drawLine 1.6s ease-out forwards"':'';
+let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">`;
+yLabels.forEach(w=>{svg+=`<line x1="${PAD_L}" y1="${yFor(w)}" x2="${W-PAD_R}" y2="${yFor(w)}" stroke="rgba(255,255,255,0.05)" stroke-width="1"/><text x="${PAD_L-8}" y="${yFor(w)+4}" fill="rgba(255,255,255,0.4)" font-size="10" font-family="JetBrains Mono,monospace" text-anchor="end">${w}</text>`});
+MILES.filter(m=>m>=minW&&m<=maxW).forEach(m=>{svg+=`<line x1="${PAD_L}" y1="${yFor(m)}" x2="${W-PAD_R}" y2="${yFor(m)}" stroke="rgba(251,191,36,0.25)" stroke-width="1" stroke-dasharray="2,4"/><text x="${W-PAD_R-4}" y="${yFor(m)-4}" fill="rgba(251,191,36,0.6)" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="end">${m}</text>`});
+svg+=`<line x1="${targetStartX}" y1="${targetStartY}" x2="${targetEndX}" y2="${targetEndY}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6,4" opacity="0.5"/>`;
+if(avgPath)svg+=`<path d="${avgPath}" fill="none" stroke="var(--green)" stroke-width="2.5" opacity="0.8" stroke-linecap="round" stroke-linejoin="round" ${animStyle}/>`;
+if(linePath)svg+=`<path d="${linePath}" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.4" stroke-linecap="round" stroke-linejoin="round" ${animStyle}/>`;
+points.forEach(p=>{svg+=`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#fff" opacity="0.6"/>`});
+if(points.length>0){const last=points[points.length-1];svg+=`<circle cx="${last.x}" cy="${last.y}" r="5" fill="var(--accent)" stroke="#000" stroke-width="2"/>`}
+svg+=`<circle cx="${targetEndX}" cy="${targetEndY}" r="4" fill="var(--accent)" opacity="0.6"/><text x="${targetEndX}" y="${targetEndY-8}" fill="var(--accent)" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle">GOAL</text>`;
+svg+=`<g transform="translate(${PAD_L},${H-8})"><line x1="0" y1="0" x2="16" y2="0" stroke="#fff" stroke-width="1.5" opacity="0.4"/><text x="20" y="3" fill="rgba(255,255,255,0.5)" font-size="9" font-family="DM Sans,sans-serif">Daily</text><line x1="60" y1="0" x2="76" y2="0" stroke="var(--green)" stroke-width="2.5" opacity="0.8"/><text x="80" y="3" fill="rgba(255,255,255,0.5)" font-size="9" font-family="DM Sans,sans-serif">7-day avg</text><line x1="140" y1="0" x2="156" y2="0" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3,2" opacity="0.5"/><text x="160" y="3" fill="rgba(255,255,255,0.5)" font-size="9" font-family="DM Sans,sans-serif">Target</text></g>`;
+svg+=`</svg>`;
+S.animateChart=false;
+return svg;
+}
+
+function chatHTML(){
+let h=`<div id="cs" class="msgs">`;
+S.chat.forEach(m=>{h+=`<div class="bub ${m.role==='user'?'u':'a'}">${m.content}</div>`});
+if(S.chatLoading)h+='<div class="bub a"><span class="th" style="font-family:JetBrains Mono,monospace;font-size:12px;color:rgba(255,255,255,0.4)">thinking...</span></div>';
+h+=`</div>`;
+if(S.pendingMacro){
+h+=`<div class="pc"><div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:8px">Log this meal?</div><div style="font-family:JetBrains Mono,monospace;font-size:13px;color:#fff;margin-bottom:6px">${S.pendingMacro.meal}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="mt" style="color:var(--cal);background:rgba(167,139,250,0.1)">${S.pendingMacro.cal} cal</span><span class="mt" style="color:var(--protein);background:rgba(34,211,238,0.1)">${S.pendingMacro.protein}g P</span><span class="mt" style="color:var(--carbs);background:rgba(251,191,36,0.1)">${S.pendingMacro.carbs}g C</span><span class="mt" style="color:var(--fat);background:rgba(244,114,182,0.1)">${S.pendingMacro.fat}g F</span></div><div style="display:flex;gap:8px"><button class="btn" style="flex:1;padding:8px 12px;font-size:12px" onclick="confirmMacro()">✓ Log it</button><button class="btn btn-g" style="flex:1;padding:8px 12px;font-size:12px" onclick="rejectMacro()">✗ Adjust</button></div></div>`;
+}
+h+=`<div style="display:flex;gap:8px"><input class="inp" id="ci" placeholder="What did you eat?" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat()}" style="flex:1;font-family:'DM Sans',sans-serif"><button class="btn" onclick="sendChat()" style="width:auto;padding:10px 16px;font-size:14px">↑</button></div>`;
+return h
+}
+
+function R(){
+const a=document.getElementById("app"),p=S.profile,t=sm(S.todayMacros);
+const remaining=p.targetCalories-t.cal;
+const cp=p.targetCalories>0?Math.round(t.cal/p.targetCalories*100):0;
+const cc=Object.keys(S.checkoffs).filter(k=>k!=="_date"&&S.checkoffs[k]).length;
+let h=`<div class="hdr"><h1>HEALTH HQ</h1><button class="sbtn" onclick="toggleSettings()">⚙</button></div><div class="tabs">${TABS.map((x,i)=>`<button class="tb ${S.tab===i?'on':''}" onclick="setTab(${i})">${x}</button>`).join('')}</div>`;
+
+// ─── TAB 0: OVERVIEW ──────────────
+if(S.tab===0){
+h+=`<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div><div style="font-family:'Dela Gothic One',sans-serif;font-size:20px">Hey Dom</div><div style="font-size:13px;color:rgba(255,255,255,0.45);margin-top:4px">Cut phase — stay locked in</div></div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,0.3)">${TK()}</div></div><div style="display:flex;align-items:center;gap:24px;justify-content:center;flex-wrap:wrap"><div style="position:relative;width:110px;height:110px">${ring(cp,110,7,"var(--cal)")}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column"><span style="font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace">${t.cal}</span><span style="font-size:9px;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace">/ ${p.targetCalories}</span></div></div><div style="display:flex;flex-direction:column;gap:8px"><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:${remaining>=0?'var(--green)':'var(--red)'}">${remaining>=0?remaining+' cal remaining':Math.abs(remaining)+' cal over'}</div><div style="font-size:12px;color:rgba(255,255,255,0.4)">${S.todayMacros.length} meals logged</div><div style="font-size:12px;color:rgba(255,255,255,0.4)">${cc}/${S.suppLib.length} supps taken</div></div></div></div>`;
+h+=`<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">${mr("Protein",t.p,p.targetProtein,"var(--protein)")}${mr("Carbs",t.c,p.targetCarbs,"var(--carbs)")}${mr("Fat",t.f,p.targetFat,"var(--fat)")}</div>`;
+
+// AI Food Logger
+h+=`<div class="cd" style="padding:16px"><div class="st">AI Food Logger</div>${chatHTML()}</div>`;
+
+// Perfect Day / Perfect Week
+const pd=perfectDay(TK());
+const CRIT=[["Under calorie goal","underCal"],["Protein target hit","protein"],["3+ meals logged","logged"],["All core supps taken","supps"],["Trained & logged it","trained"]];
+h+=`<div class="cd" style="border-color:${pd.perfect?'rgba(52,211,153,0.4)':'var(--card-border)'}"><div class="st-row"><div class="st">Perfect Day</div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:${pd.perfect?'var(--green)':'rgba(255,255,255,0.5)'}">${pd.n}/5${pd.perfect?' 🏆':''}</div></div><div style="display:flex;flex-direction:column;gap:6px">`;
+CRIT.forEach(([lb,key])=>{const ok=pd[key];h+=`<div style="display:flex;align-items:center;gap:10px"><div class="ck ${ok?'on':''}">${ok?'✓':''}</div><span style="font-size:13px;color:${ok?'rgba(255,255,255,0.85)':'rgba(255,255,255,0.45)'}">${lb}</span></div>`});
+const weekKeys=[...Array(7)].map((_,i)=>keyOffset(6-i));
+const perfectCount=weekKeys.filter(k=>perfectDay(k).perfect).length;
+h+=`</div><div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06)"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:8px">PERFECT WEEK — ${perfectCount}/7</div><div style="display:flex;gap:6px;justify-content:space-between">`;
+weekKeys.forEach(k=>{const d=perfectDay(k);const dow=["S","M","T","W","T","F","S"][new Date(k+"T12:00:00").getDay()];const isToday=k===TK();const col=d.perfect?"var(--green)":d.n>=3?"var(--carbs)":"rgba(255,255,255,0.18)";h+=`<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:${isToday?'var(--accent)':'rgba(255,255,255,0.4)'}">${dow}</span><div style="width:28px;height:28px;border-radius:50%;border:2px solid ${col};background:${d.perfect?'rgba(52,211,153,0.15)':'transparent'};display:flex;align-items:center;justify-content:center;font-size:11px;color:${col};font-family:'JetBrains Mono',monospace">${d.perfect?'★':d.n}</div></div>`});
+h+=`</div>${perfectCount===7?'<div style="font-family:\'Dela Gothic One\',sans-serif;font-size:13px;color:var(--green);text-align:center;margin-top:10px">🏆 PERFECT WEEK. UNSTOPPABLE.</div>':''}</div></div>`;
+
+// AI Coach Card
+const now=new Date(),hour=now.getHours();
+const reminders=[];
+if(hour>=7&&!S.checkoffs.morningDrink)reminders.push("💧 Start your day with the morning hydration drink");
+if(hour>=12&&hour<14&&S.todayMacros.length===0)reminders.push("🍳 Time for breakfast — eggs, yogurt, fruit + your D3/K2 stack");
+if(hour>=16&&S.todayMacros.length<2)reminders.push("🥩 Lunch window — don't forget B-Complex + Boron");
+if(hour>=19&&S.todayMacros.length<3)reminders.push("🍗 Dinner time — Zinc + Vitamin C with your protein");
+if(hour>=22&&!S.checkoffs.mag)reminders.push("🌙 Magnesium glycinate before bed");
+h+=`<div class="cd" style="border-color:rgba(34,211,238,0.15)"><div class="st-row"><div class="st">AI Coach</div><button class="btn btn-g btn-sm" onclick="askCoach()" ${S.coachLoading?'disabled':''}>${S.coachLoading?'...':'Ask Coach'}</button></div>`;
+if(reminders.length>0){h+=`<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:${S.coachAdvice?'12px':'0'}">`;reminders.forEach(r=>{h+=`<div style="font-size:12px;color:rgba(255,255,255,0.7);padding:8px 12px;background:rgba(34,211,238,0.05);border-radius:8px;border-left:2px solid var(--accent)">${r}</div>`});h+=`</div>`}
+if(S.coachAdvice)h+=`<div style="font-size:13px;color:rgba(255,255,255,0.8);padding:12px;background:rgba(34,211,238,0.08);border-radius:10px;line-height:1.6;margin-top:${reminders.length>0?'12px':'0'}">${S.coachAdvice.replace(/\n/g,"<br>")}</div>`;
+if(reminders.length===0&&!S.coachAdvice)h+=`<div style="font-size:12px;color:rgba(255,255,255,0.4);text-align:center;padding:10px">Coach sees your full week — weight, macros, meals, training, supps, recovery. Ask anything or just hit Ask Coach.</div>`;
+h+=`<textarea class="inp" style="font-family:'DM Sans',sans-serif;min-height:54px;resize:vertical;margin-top:12px" placeholder="Optional: e.g., 'I want to drink Saturday — build my full day plan to stay on pace'" oninput="updateCoachInput(this.value)">${S.coachInput}</textarea>`;
+h+=`</div>`;
+
+// Today's Training Card
+const groupsHit=[...new Set(S.todayWorkout.map(w=>w.group))];
+const totalSets=S.todayWorkout.reduce((a,w)=>a+(w.completedSets||0),0);
+const totalCardio=S.todayCardio.reduce((a,c)=>a+(c.cal||0),0);
+h+=`<div class="cd"><div class="st">Today's Training</div>`;
+if(S.todayWorkout.length===0&&S.todayCardio.length===0)h+=`<div style="font-size:12px;color:rgba(255,255,255,0.4);text-align:center;padding:10px">No training logged today</div>`;
+else{
+h+=`<div style="display:flex;flex-direction:column;gap:10px">`;
+if(groupsHit.length>0){h+=`<div><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:1px;margin-bottom:6px">TRAINED</div><div style="display:flex;flex-wrap:wrap;gap:6px">`;groupsHit.forEach(g=>{h+=`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:8px;background:rgba(34,211,238,0.1);color:var(--accent);border:1px solid rgba(34,211,238,0.2)">${g}</span>`});h+=`</div><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:6px">${totalSets} sets completed</div></div>`}
+if(S.todayCardio.length>0)h+=`<div><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--orange);letter-spacing:1px;margin-bottom:6px">CARDIO</div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#fff">${totalCardio} cal burned</div></div>`;
+h+=`</div>`}
+h+=`</div>`;
+
+// Supplement Schedule
+h+=`<div class="cd"><div class="st">Supplement Schedule</div>`;
+ML.forEach(meal=>{const supps=sfm(meal.id);if(!supps.length)return;
+h+=`<div style="margin-bottom:14px"><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${meal.cl};letter-spacing:1px;margin-bottom:6px">${meal.icon} ${meal.name.toUpperCase()} — ${meal.time}</div>`;
+supps.forEach(s=>{h+=`<div class="cb ${S.checkoffs[s.id]?'dn':''}" onclick="toggleCheck('${s.id}')"><div class="ck ${S.checkoffs[s.id]?'on':''}">${S.checkoffs[s.id]?'✓':''}</div><span style="font-size:13px;${S.checkoffs[s.id]?'text-decoration:line-through':''}">${s.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.3);margin-left:auto">${s.dose}</span></div>`});
+h+=`</div>`});
+h+=`</div>`;
+}
+
+// ─── TAB 1: GOALS ─────────────────
+if(S.tab===1){
+const sortedEntries=Object.entries(S.weightLog).sort(([a],[b])=>a.localeCompare(b));
+const currentWeight=sortedEntries.length>0?sortedEntries[sortedEntries.length-1][1]:S.goal.startWeight;
+const lbsToGo=currentWeight-S.goal.targetWeight;
+const totalToLose=S.goal.startWeight-S.goal.targetWeight;
+const lbsLost=S.goal.startWeight-currentWeight;
+const pctComplete=totalToLose>0?Math.max(0,Math.min(100,(lbsLost/totalToLose)*100)):0;
+const today=TK();
+const daysElapsed=Math.max(0,daysBetween(S.goal.startDate,today));
+const totalDays=Math.max(1,daysBetween(S.goal.startDate,S.goal.targetDate));
+const daysRemaining=Math.max(0,totalDays-daysElapsed);
+const expectedLossNow=(totalToLose*daysElapsed)/totalDays;
+const paceDiff=lbsLost-expectedLossNow;
+const requiredRate=totalToLose/(totalDays/7);
+const actualRate=daysElapsed>0?lbsLost/(daysElapsed/7):0;
+const streak=calcStreak();
+const avgDailyLoss=daysElapsed>0?(lbsLost/daysElapsed).toFixed(2):"0.00";
+let biggestDrop=0;
+for(let i=1;i<sortedEntries.length;i++){const drop=sortedEntries[i-1][1]-sortedEntries[i][1];if(drop>biggestDrop)biggestDrop=drop}
+const paceColor=paceDiff>=0?"var(--green)":Math.abs(paceDiff)<1?"var(--carbs)":"var(--red)";
+const paceText=paceDiff>0.1?`${paceDiff.toFixed(1)} lbs ahead of pace`:paceDiff<-0.1?`${Math.abs(paceDiff).toFixed(1)} lbs behind pace`:"Right on pace";
+const ringColor=paceDiff>=-0.5?"var(--green)":paceDiff>=-1.5?"var(--carbs)":"var(--red)";
+
+if(streak>0)h+=`<div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--orange);letter-spacing:1px;margin-bottom:16px">🔥 ${streak}-DAY STREAK</div>`;
+
+// Goal Summary Card
+h+=`<div class="cd"><div class="st-row"><div class="st">${S.goal.name||"Cut Goal"}</div><button class="btn btn-g btn-sm" onclick="startEditGoal()">Edit</button></div>`;
+if(!S.editingGoal){
+h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px">LBS TO GO</div><div class="count-up" style="font-family:'Dela Gothic One',sans-serif;font-size:42px;color:${lbsToGo>0?'#fff':'var(--green)'};line-height:1">${Math.max(0,lbsToGo).toFixed(1)}</div><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:6px">${currentWeight.toFixed(1)} → ${S.goal.targetWeight} ${p.unit}</div></div><div style="position:relative;width:100px;height:100px">${ring(pctComplete,100,7,ringColor)}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column"><span style="font-size:18px;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace">${Math.round(pctComplete)}%</span><span style="font-size:9px;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace">complete</span></div></div></div>`;
+h+=`<div style="display:flex;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06)"><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">TARGET DATE</div><div style="font-size:13px;color:#fff;margin-top:2px">${new Date(S.goal.targetDate).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</div></div><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">DAYS LEFT</div><div style="font-size:13px;color:#fff;margin-top:2px">${daysRemaining}</div></div><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">RATE NEEDED</div><div style="font-size:13px;color:#fff;margin-top:2px">${requiredRate.toFixed(2)} lb/wk</div></div></div>`;
+}else{
+h+=`<div style="display:flex;flex-direction:column;gap:10px"><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Goal Name</label><input class="inp" value="${S.goalForm.name||''}" oninput="updateGoalForm('name',this.value)"></div><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Start Weight</label><input class="inp" type="number" step="0.1" value="${S.goalForm.startWeight}" oninput="updateGoalForm('startWeight',parseFloat(this.value)||0)"></div><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Target Weight</label><input class="inp" type="number" step="0.1" value="${S.goalForm.targetWeight}" oninput="updateGoalForm('targetWeight',parseFloat(this.value)||0)"></div><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Start Date</label><input class="inp" type="date" value="${S.goalForm.startDate}" oninput="updateGoalForm('startDate',this.value)"></div><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Target Date</label><input class="inp" type="date" value="${S.goalForm.targetDate}" oninput="updateGoalForm('targetDate',this.value)"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" onclick="saveGoal()">Save Goal</button><button class="btn btn-g" style="flex:1" onclick="cancelEditGoal()">Cancel</button></div></div>`;
+}
+h+=`</div>`;
+
+// Pace Indicator
+h+=`<div class="cd" style="border-color:${paceColor}40"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1px;margin-bottom:4px">PACE</div><div style="font-family:'Dela Gothic One',sans-serif;font-size:18px;color:${paceColor};margin-bottom:4px">${paceText}</div><div style="font-size:12px;color:rgba(255,255,255,0.5)">Current rate: ${actualRate.toFixed(2)} lb/wk · Required: ${requiredRate.toFixed(2)} lb/wk</div></div>`;
+
+// Morning Weigh-In
+h+=`<div class="cd"><div class="st">Morning Weigh-In</div>`;
+if(S.weightLog[today]!==undefined)h+=`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);margin-bottom:8px">✓ Logged today: ${S.weightLog[today]} ${p.unit}</div>`;
+h+=`<div style="display:flex;gap:8px"><input class="inp" type="number" step="0.1" placeholder="${S.weightLog[today]?'Update todays weight':'Todays weight'}" value="${S.todayWeightInput}" oninput="updateTodayWeight(this.value)"><button class="btn" onclick="logWeight()" style="width:auto;padding:10px 16px">Log</button></div></div>`;
+
+// Chart
+h+=`<div class="cd"><div class="st">Weight Trend</div>${weightChartHTML()}</div>`;
+
+// Recommended Macros
+h+=`<div class="cd" style="border-color:rgba(34,211,238,0.15)"><div class="st">Recommended Macros (Auto-Applied)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="background:rgba(167,139,250,0.08);border-radius:10px;padding:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cal);letter-spacing:1px">CALORIES</div><div style="font-family:'Dela Gothic One',sans-serif;font-size:22px;color:#fff;margin-top:4px">${p.targetCalories}</div></div><div style="background:rgba(34,211,238,0.08);border-radius:10px;padding:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--protein);letter-spacing:1px">PROTEIN</div><div style="font-family:'Dela Gothic One',sans-serif;font-size:22px;color:#fff;margin-top:4px">${p.targetProtein}g</div></div><div style="background:rgba(251,191,36,0.08);border-radius:10px;padding:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--carbs);letter-spacing:1px">CARBS</div><div style="font-family:'Dela Gothic One',sans-serif;font-size:22px;color:#fff;margin-top:4px">${p.targetCarbs}g</div></div><div style="background:rgba(244,114,182,0.08);border-radius:10px;padding:12px"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--fat);letter-spacing:1px">FAT</div><div style="font-family:'Dela Gothic One',sans-serif;font-size:22px;color:#fff;margin-top:4px">${p.targetFat}g</div></div></div></div>`;
+
+// Stats
+h+=`<div class="cd"><div class="st">Stats</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">AVG DAILY LOSS</div><div style="font-size:16px;color:#fff;margin-top:4px">${avgDailyLoss} lbs</div></div><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">BIGGEST DROP</div><div style="font-size:16px;color:#fff;margin-top:4px">${biggestDrop.toFixed(1)} lbs</div></div><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">DAYS LOGGED</div><div style="font-size:16px;color:#fff;margin-top:4px">${sortedEntries.length}</div></div><div><div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:1px">STREAK</div><div style="font-size:16px;color:var(--orange);margin-top:4px">🔥 ${streak}</div></div></div></div>`;
+}
+
+// ─── TAB 2: WORKOUTS ──────────────
+if(S.tab===2){
+const SECTIONS=[...MUSCLES,"Stretching","Mobility","Cardio"];
+const isMuscle=MUSCLES.includes(S.activeWoSection);
+const isStretch=S.activeWoSection==="Stretching";
+const isMob=S.activeWoSection==="Mobility";
+const isCardio=S.activeWoSection==="Cardio";
+
+const stToday=S.stepsLog[TK()];
+h+=`<div class="cd" style="padding:16px"><div class="st-row"><div class="st">Daily Steps</div>${stToday!==undefined?`<span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--green)">✓ ${Number(stToday).toLocaleString()} today</span>`:''}</div><div style="display:flex;gap:8px"><input class="inp" type="number" placeholder="${stToday!==undefined?'Update steps':'Steps today'}" value="${S.stepsInput}" oninput="updateSteps(this.value)"><button class="btn" onclick="logSteps()" style="width:auto;padding:10px 16px">Log</button></div></div>`;
+
+h+=`<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px">`;
+SECTIONS.forEach(s=>{h+=`<button onclick="setActiveWo('${s}')" style="background:${S.activeWoSection===s?'rgba(34,211,238,0.12)':'rgba(255,255,255,0.04)'};border:1px solid ${S.activeWoSection===s?'rgba(34,211,238,0.25)':'rgba(255,255,255,0.07)'};border-radius:10px;padding:8px 14px;color:${S.activeWoSection===s?'var(--accent)':'rgba(255,255,255,0.5)'};font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">${s}</button>`});
+h+=`</div>`;
+
+if(isMuscle){
+h+=`<div class="cd"><div class="st-row"><div class="st">${S.activeWoSection}</div><button class="btn btn-g btn-sm" onclick="toggleAdding()">${S.addingExercise?'Cancel':'+ Add'}</button></div><div style="font-size:12px;color:rgba(255,255,255,0.4)">${(S.workoutLib[S.activeWoSection]||[]).length} exercises in your library</div></div>`;
+if(S.addingExercise){
+h+=`<div class="cd" style="border-color:rgba(34,211,238,0.2)"><div style="display:flex;flex-direction:column;gap:10px"><input class="inp" placeholder="Exercise name" value="${S.addForm.name}" oninput="updateAddForm('name',this.value)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="inp" placeholder="Sets" value="${S.addForm.sets}" oninput="updateAddForm('sets',this.value)"><input class="inp" placeholder="Reps" value="${S.addForm.reps}" oninput="updateAddForm('reps',this.value)"></div><input class="inp" placeholder="Notes (optional)" value="${S.addForm.notes}" oninput="updateAddForm('notes',this.value)"><button class="btn" onclick="addExerciseToGroup()">Save to Library</button></div></div>`;
+}
+const exercises=S.workoutLib[S.activeWoSection]||[];
+if(exercises.length===0)h+=`<div class="cd"><div style="font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:20px">No exercises yet — tap + Add</div></div>`;
+else exercises.forEach(ex=>{
+const totalSets=parseInt(ex.sets)||0;
+h+=`<div class="cd" style="padding:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="flex:1"><div style="font-size:14px;color:#fff;font-weight:600">${ex.name}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-top:3px">${ex.sets} × ${ex.reps}</div>${ex.notes?`<div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px">${ex.notes}</div>`:''}</div><button onclick="deleteExercise('${S.activeWoSection}','${ex.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px;padding:4px 8px">×</button></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">`;
+for(let i=0;i<totalSets;i++){const checked=S.setChecks[`${TK()}-${ex.id}-${i}`];h+=`<div class="set-circ ${checked?'on':''}" onclick="toggleSet('${ex.id}',${i})">${i+1}</div>`}
+h+=`</div></div>`});
+}
+
+if(isStretch){
+h+=`<div class="cd"><div class="st-row"><div class="st">Full-Body Stretch Routine</div><button class="btn btn-g btn-sm" onclick="addStretchPrompt()">+ Add</button></div><div style="font-size:12px;color:rgba(255,255,255,0.45)">Post-workout routine. Tap to check off.</div></div>`;
+S.stretchLib.forEach(s=>{const checked=S.stretchChecks[`${TK()}-${s.id}`];h+=`<div class="cd" style="padding:14px;opacity:${checked?0.5:1}"><div style="display:flex;align-items:center;gap:12px"><div onclick="toggleStretchCheck('${s.id}')" style="width:24px;height:24px;border-radius:6px;border:2px solid ${checked?'var(--green)':'rgba(255,255,255,0.2)'};background:${checked?'rgba(52,211,153,0.15)':'transparent'};display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--green);font-size:14px;flex-shrink:0">${checked?'✓':''}</div><div style="flex:1"><div style="font-size:14px;color:#fff;font-weight:600;${checked?'text-decoration:line-through':''}">${s.name}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px">${s.duration}</div></div><button onclick="deleteStretch('${s.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px">×</button></div></div>`});
+}
+
+if(isMob){
+h+=`<div class="cd"><div class="st">Mobility Routines</div><div style="font-size:12px;color:rgba(255,255,255,0.45)">Once-a-week routines for specific areas.</div></div>`;
+Object.entries(S.mobilityLib).forEach(([key,area])=>{
+h+=`<div class="cd" style="padding:16px"><div class="st-row"><div class="st"><span style="font-size:16px;margin-right:6px">${area.icon}</span>${area.name}</div><button class="btn btn-g btn-sm" onclick="addMobilityPrompt('${key}')">+ Add</button></div><div style="display:flex;flex-direction:column;gap:8px">`;
+area.exercises.forEach(ex=>{const checked=S.mobilityChecks[`${TK()}-${ex.id}`];h+=`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;opacity:${checked?0.5:1}"><div onclick="toggleMobilityCheck('${ex.id}')" style="width:22px;height:22px;border-radius:6px;border:2px solid ${checked?'var(--green)':'rgba(255,255,255,0.2)'};background:${checked?'rgba(52,211,153,0.15)':'transparent'};display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--green);font-size:12px;flex-shrink:0">${checked?'✓':''}</div><div style="flex:1"><div style="font-size:13px;color:#fff;${checked?'text-decoration:line-through':''}">${ex.name}</div><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px">${ex.duration}</div></div><button onclick="deleteMobility('${key}','${ex.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:14px">×</button></div>`});
+h+=`</div></div>`});
+}
+
+if(isCardio){
+h+=`<div class="cd" style="border-color:rgba(251,146,60,0.15)"><div class="st">AI Cardio Logger</div><div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:12px">Describe your cardio and AI estimates calories burned based on your weight (${p.weight} ${p.unit}).</div><div style="display:flex;flex-direction:column;gap:10px"><textarea class="inp" style="font-family:'DM Sans',sans-serif;min-height:70px;resize:vertical" placeholder="e.g., '30 min incline walk at 8% incline'" oninput="updateCardio(this.value)">${S.cardioInput}</textarea><button class="btn" onclick="estimateCardio()" ${S.cardioLoading?'disabled':''}>${S.cardioLoading?'Estimating...':'Estimate Calories'}</button></div></div>`;
+if(S.pendingCardio)h+=`<div class="cd" style="border-color:rgba(251,146,60,0.3);background:rgba(251,146,60,0.05)"><div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:8px">Log this cardio?</div><div style="font-size:14px;color:#fff;margin-bottom:4px">${S.pendingCardio.activity}</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--orange);margin-bottom:12px">${S.pendingCardio.duration} · ~${S.pendingCardio.cal} cal burned</div><div style="display:flex;gap:8px"><button class="btn" style="flex:1;padding:8px 12px;font-size:12px" onclick="confirmCardio()">✓ Log it</button><button class="btn btn-g" style="flex:1;padding:8px 12px;font-size:12px" onclick="cancelCardio()">✗ Cancel</button></div></div>`;
+h+=`<div class="cd"><div class="st">Today's Cardio</div>`;
+if(S.todayCardio.length===0)h+=`<div style="font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:20px">No cardio logged today</div>`;
+else{
+h+=`<div style="display:flex;flex-direction:column;gap:8px">`;
+S.todayCardio.forEach(c=>{h+=`<div class="fli"><div style="flex:1"><div style="font-size:13px;color:#fff;font-weight:600">${c.activity}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--orange);margin-top:2px">${c.duration} · ${c.cal} cal · ${c.time}</div></div><button onclick="removeCardio('${c.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px">×</button></div>`});
+h+=`<div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--orange);text-align:center;margin-top:8px">Total: ${S.todayCardio.reduce((a,c)=>a+(c.cal||0),0)} cal</div></div>`}
+h+=`</div>`;
+}
+}
+
+// ─── TAB 3: MACROS ────────────────
+if(S.tab===3){
+h+=`<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">${mr("Calories",t.cal,p.targetCalories,"var(--cal)","cal")}${mr("Protein",t.p,p.targetProtein,"var(--protein)")}${mr("Carbs",t.c,p.targetCarbs,"var(--carbs)")}${mr("Fat",t.f,p.targetFat,"var(--fat)")}</div>`;
+h+=`<div class="cd" style="padding:16px"><div class="st">Quick Log</div>${chatHTML()}</div>`;
+h+=`<div class="cd"><div class="st">Manual Entry</div><div style="display:flex;flex-direction:column;gap:10px"><input class="inp" placeholder="Meal name" value="${S.manualForm.meal}" oninput="updateManual('meal',this.value)"><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px"><input class="inp" placeholder="Cal" type="number" value="${S.manualForm.cal}" oninput="updateManual('cal',this.value)"><input class="inp" placeholder="P" type="number" value="${S.manualForm.protein}" oninput="updateManual('protein',this.value)"><input class="inp" placeholder="C" type="number" value="${S.manualForm.carbs}" oninput="updateManual('carbs',this.value)"><input class="inp" placeholder="F" type="number" value="${S.manualForm.fat}" oninput="updateManual('fat',this.value)"></div><button class="btn" onclick="manualLog()">+ Log Entry</button></div></div>`;
+h+=`<div class="cd"><div class="st">Today's Log</div>`;
+if(S.todayMacros.length===0)h+=`<div style="font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:20px">No entries yet</div>`;
+else{h+=`<div style="display:flex;flex-direction:column;gap:8px">`;S.todayMacros.forEach(e=>{h+=`<div class="fli"><div style="flex:1"><div style="font-size:13px;color:#fff;font-weight:600">${e.meal}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px">${e.cal}cal · ${e.protein}p · ${e.carbs}c · ${e.fat}f — ${e.time}</div></div><button onclick="removeEntry('${e.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px;padding:4px 8px">×</button></div>`});h+=`</div>`}
+h+=`</div>`;
+}
+
+// ─── TAB 4: STACK ─────────────────
+if(S.tab===4){
+h+=`<div class="cd"><div class="st-row"><div class="st">Your Optimized Stack</div><button class="btn btn-g btn-sm" onclick="toggleAddSupp()">${S.addingSupp?'Cancel':'+ Add'}</button></div><div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.6">Tap a meal to see the science behind each pairing. Add or remove supplements to build your own stack.</div></div>`;
+if(S.addingSupp){
+h+=`<div class="cd" style="border-color:rgba(34,211,238,0.2)"><div style="display:flex;flex-direction:column;gap:10px"><input class="inp" placeholder="Supplement name" value="${S.suppForm.name}" oninput="updateSuppForm('name',this.value)"><input class="inp" placeholder="Dose (e.g., 500mg)" value="${S.suppForm.dose}" oninput="updateSuppForm('dose',this.value)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select class="inp" onchange="updateSuppForm('meal',this.value)">${ML.map(m=>`<option value="${m.id}" ${S.suppForm.meal===m.id?'selected':''}>${m.name}</option>`).join('')}</select><select class="inp" onchange="updateSuppForm('pri',this.value)">${['core','recommended','optional'].map(x=>`<option value="${x}" ${S.suppForm.pri===x?'selected':''}>${x}</option>`).join('')}</select></div><input class="inp" placeholder="Why / notes (optional)" value="${S.suppForm.why}" oninput="updateSuppForm('why',this.value)"><button class="btn" onclick="addSupp()">Add to Stack</button></div></div>`;
+}
+ML.forEach(meal=>{const supps=sfm(meal.id);if(!supps.length)return;const isE=S.expStack===meal.id;
+h+=`<div class="cd" style="cursor:pointer;${isE?'border-color:'+meal.cl+'40':''}" onclick="toggleStackMeal('${meal.id}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><span style="font-size:18px;margin-right:8px">${meal.icon}</span><span style="font-family:'Dela Gothic One',sans-serif;font-size:14px;color:#fff">${meal.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.3);margin-left:10px">${meal.time}</span></div><span class="ar ${isE?'op':''}">▸</span></div>`;
+if(isE){h+=`<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px" onclick="event.stopPropagation()">`;
+supps.forEach(s=>{const pColor=pc(s.pri);h+=`<div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div onclick="event.stopPropagation();toggleCheck('${s.id}')" style="width:20px;height:20px;border-radius:6px;border:1.5px solid ${S.checkoffs[s.id]?'var(--green)':'rgba(255,255,255,0.2)'};background:${S.checkoffs[s.id]?'rgba(52,211,153,0.15)':'transparent'};display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--green);cursor:pointer;flex-shrink:0">${S.checkoffs[s.id]?'✓':''}</div><div><span style="font-size:14px;color:#fff;font-weight:600">${s.name}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${pColor};margin-left:8px;text-transform:uppercase;letter-spacing:1px">${s.pri}</span></div></div><div style="display:flex;align-items:center;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${meal.cl};text-align:right;max-width:120px">${s.dose}</span><button onclick="event.stopPropagation();deleteSupp('${s.id}')" style="background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;font-size:16px;padding:2px 6px;flex-shrink:0">×</button></div></div><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:8px;line-height:1.6;padding-left:30px">${s.why}</div></div>`});
+h+=`</div>`}
+h+=`</div>`});
+}
+
+// ─── TAB 5: MEALS ─────────────────
+if(S.tab===5){
+h+=`<div class="cd"><div class="st-row"><div class="st">Meal Library</div><button class="btn btn-g btn-sm" onclick="toggleCreateMeal()">${S.creatingMeal?'Cancel':'+ Create'}</button></div><div style="font-size:12px;color:rgba(255,255,255,0.45)">Save your go-to meals. Tap any meal to log it instantly.</div></div>`;
+if(S.creatingMeal){
+h+=`<div class="cd" style="border-color:rgba(34,211,238,0.2)"><div style="display:flex;gap:6px;margin-bottom:14px"><button class="btn ${S.mealMode==='ai'?'':'btn-g'}" style="flex:1;padding:8px 12px;font-size:12px" onclick="setMealMode('ai')">AI Estimate</button><button class="btn ${S.mealMode==='manual'?'':'btn-g'}" style="flex:1;padding:8px 12px;font-size:12px" onclick="setMealMode('manual')">Manual</button></div>`;
+if(S.mealMode==='ai'){
+h+=`<div style="display:flex;flex-direction:column;gap:10px"><textarea class="inp" style="font-family:'DM Sans',sans-serif;min-height:80px;resize:vertical" placeholder="Describe ingredients — e.g., '8oz ground beef, 1 sweet potato, broccoli'" oninput="updateMealAi(this.value)">${S.mealAiInput}</textarea><button class="btn" onclick="aiEstimateMeal()" ${S.mealAiLoading?'disabled':''}>${S.mealAiLoading?'Estimating...':'Estimate & Save'}</button></div>`;
+}else{
+h+=`<div style="display:flex;flex-direction:column;gap:10px"><input class="inp" placeholder="Meal name" value="${S.mealForm.name}" oninput="updateMealForm('name',this.value)"><input class="inp" placeholder="Ingredients (optional)" value="${S.mealForm.ingredients}" oninput="updateMealForm('ingredients',this.value)"><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px"><input class="inp" placeholder="Cal" type="number" value="${S.mealForm.cal}" oninput="updateMealForm('cal',this.value)"><input class="inp" placeholder="P" type="number" value="${S.mealForm.protein}" oninput="updateMealForm('protein',this.value)"><input class="inp" placeholder="C" type="number" value="${S.mealForm.carbs}" oninput="updateMealForm('carbs',this.value)"><input class="inp" placeholder="F" type="number" value="${S.mealForm.fat}" oninput="updateMealForm('fat',this.value)"></div><button class="btn" onclick="saveManualMeal()">Save Meal</button></div>`;
+}
+h+=`</div>`}
+if(S.mealLib.length===0)h+=`<div class="cd"><div style="font-size:13px;color:rgba(255,255,255,0.3);text-align:center;padding:20px">No saved meals yet — tap Create</div></div>`;
+else S.mealLib.forEach(meal=>{h+=`<div class="cd" style="padding:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><div style="flex:1"><div style="font-family:'Dela Gothic One',sans-serif;font-size:14px;color:#fff">${meal.name}</div>${meal.ingredients?`<div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;line-height:1.5">${meal.ingredients}</div>`:''}</div><button onclick="deleteMealFromLib('${meal.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px;padding:4px 8px">×</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="mt" style="background:rgba(167,139,250,0.1);color:var(--cal)">${meal.cal} cal</span><span class="mt" style="background:rgba(34,211,238,0.1);color:var(--protein)">${meal.protein}g P</span><span class="mt" style="background:rgba(251,191,36,0.1);color:var(--carbs)">${meal.carbs}g C</span><span class="mt" style="background:rgba(244,114,182,0.1);color:var(--fat)">${meal.fat}g F</span></div><button class="btn" onclick="logFromLib('${meal.id}')" style="padding:8px 14px;font-size:12px">+ Log This Meal</button></div>`});
+}
+
+// ─── TAB 6: HEALTH ────────────────
+if(S.tab===6){
+const recToday=S.recovery[TK()];
+h+=`<div class="cd"><div class="st">Recovery Metrics</div><div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:12px">Log daily recovery data (from Whoop, Apple Watch, or manually). The AI Coach factors these into its advice.</div>`;
+if(recToday)h+=`<div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);margin-bottom:10px">✓ Logged today: ${recToday.sleep||"–"}h sleep · HRV ${recToday.hrv||"–"} · RHR ${recToday.rhr||"–"} · ${recToday.recovery||"–"}% recovery</div>`;
+h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><input class="inp" type="number" step="0.1" placeholder="Sleep (hrs)" value="${S.recForm.sleep}" oninput="updateRec('sleep',this.value)"><input class="inp" type="number" placeholder="HRV (ms)" value="${S.recForm.hrv}" oninput="updateRec('hrv',this.value)"><input class="inp" type="number" placeholder="Resting HR" value="${S.recForm.rhr}" oninput="updateRec('rhr',this.value)"><input class="inp" type="number" placeholder="Recovery %" value="${S.recForm.recovery}" oninput="updateRec('recovery',this.value)"></div><button class="btn" onclick="logRecovery()">Log Recovery</button></div>`;
+const recDays=[...Array(7)].map((_,i)=>keyOffset(6-i)).filter(k=>S.recovery[k]);
+if(recDays.length){h+=`<div class="cd"><div class="st">Last 7 Days</div><div style="display:flex;flex-direction:column;gap:6px">`;recDays.forEach(k=>{const r=S.recovery[k];h+=`<div class="fli"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.5)">${k.slice(5)}</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#fff">${r.sleep||"–"}h · HRV ${r.hrv||"–"} · RHR ${r.rhr||"–"} · ${r.recovery||"–"}%</span></div>`});h+=`</div></div>`}
+h+=`<div class="cd"><div class="st">Bloodwork</div><div style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:12px">Log markers from your labs (e.g., Total Testosterone, LDL, HDL, Triglycerides, A1C, Vitamin D, TSH, hs-CRP).</div><div style="display:flex;flex-direction:column;gap:8px"><input class="inp" placeholder="Marker (e.g., Total Testosterone)" value="${S.bwForm.marker}" oninput="updateBw('marker',this.value)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="inp" placeholder="Value" value="${S.bwForm.value}" oninput="updateBw('value',this.value)"><input class="inp" placeholder="Unit (ng/dL, mg/dL...)" value="${S.bwForm.unit}" oninput="updateBw('unit',this.value)"></div><button class="btn" onclick="addBw()">+ Add Marker</button></div></div>`;
+if(S.bloodwork.length){
+h+=`<div class="cd"><div class="st-row"><div class="st">Your Markers</div><button class="btn btn-g btn-sm" onclick="analyzeBloodwork()" ${S.bwLoading?'disabled':''}>${S.bwLoading?'Analyzing...':'AI Insights'}</button></div><div style="display:flex;flex-direction:column;gap:6px">`;
+[...S.bloodwork].sort((a,b)=>b.date.localeCompare(a.date)).forEach(b=>{h+=`<div class="fli"><div style="flex:1"><div style="font-size:13px;color:#fff;font-weight:600">${b.marker}</div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px">${b.value} ${b.unit||""} · ${b.date}</div></div><button onclick="deleteBw('${b.id}')" style="background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px">×</button></div>`});
+h+=`</div>`;
+if(S.bwInsights)h+=`<div style="font-size:13px;color:rgba(255,255,255,0.8);padding:12px;background:rgba(34,211,238,0.08);border-radius:10px;line-height:1.6;margin-top:12px">${S.bwInsights.replace(/\n/g,"<br>")}</div>`;
+h+=`</div>`;
+}
+h+=`<div class="cd" style="border-color:rgba(167,139,250,0.2)"><div class="st">Whoop Integration</div><div style="font-size:12px;color:rgba(255,255,255,0.55);line-height:1.7">Whoop's API uses OAuth and needs a server to connect, so this standalone page can't sync automatically. For now: copy your morning Whoop stats (sleep, HRV, RHR, recovery) into Recovery Metrics above — takes 10 seconds and the AI Coach will use them. A small companion service could automate this later.</div></div>`;
+}
+
+// Settings Modal
+if(S.showSettings){
+h+=`<div class="mo" onclick="toggleSettings()"><div class="mc" onclick="event.stopPropagation()"><div class="st">Settings</div><div style="display:flex;flex-direction:column;gap:12px"><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Anthropic API Key</label><input class="inp" id="sa" type="password" placeholder="sk-ant-..." value="${p.apiKey||''}"></div><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Weight (${p.unit})</label><input class="inp" id="sw" type="number" step="0.1" value="${p.weight}"></div><div><label style="font-size:11px;color:rgba(255,255,255,0.4);display:block;margin-bottom:4px">Daily Calories</label><input class="inp" id="sc" type="number" value="${p.targetCalories}"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label style="font-size:11px;color:var(--protein);display:block;margin-bottom:4px">Protein</label><input class="inp" id="sp2" type="number" value="${p.targetProtein}"></div><div><label style="font-size:11px;color:var(--carbs);display:block;margin-bottom:4px">Carbs</label><input class="inp" id="sca" type="number" value="${p.targetCarbs}"></div><div><label style="font-size:11px;color:var(--fat);display:block;margin-bottom:4px">Fat</label><input class="inp" id="sf" type="number" value="${p.targetFat}"></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" onclick="saveProfile({apiKey:document.getElementById('sa').value,weight:parseFloat(document.getElementById('sw').value)||0,targetCalories:parseInt(document.getElementById('sc').value)||0,targetProtein:parseInt(document.getElementById('sp2').value)||0,targetCarbs:parseInt(document.getElementById('sca').value)||0,targetFat:parseInt(document.getElementById('sf').value)||0})">Save</button><button class="btn btn-g" style="flex:1" onclick="toggleSettings()">Cancel</button></div></div></div></div>`;
+}
+
+// Toast
+if(S.toastMsg){
+h+=`<div class="toast"><div style="font-family:'Dela Gothic One',sans-serif;font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:4px">🎯 MILESTONE</div><div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#fff;font-weight:700;letter-spacing:1px">${S.toastMsg}</div></div>`;
+}
+
+a.innerHTML=h;
+setTimeout(()=>{const el=document.getElementById("cs");if(el)el.scrollTop=el.scrollHeight},10)
+}
+
+init();
+</script>
+</body>
+</html>
